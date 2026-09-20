@@ -68,7 +68,7 @@ if [[ -z "$COMMAND" ]]; then
 fi
 
 # commands that require a service
-NEEDS_SERVICE=("build" "push" "deploy" "start" "stop" "restart" "status" "console" "infisical-get" "infisical-set")
+NEEDS_SERVICE=("build" "push" "deploy" "start" "stop" "restart" "status" "logs" "console" "infisical-get" "infisical-set")
 
 # validate service
 if [[ " ${NEEDS_SERVICE[*]} " =~ " $COMMAND " && -z "$SERVICE" ]]; then
@@ -171,6 +171,12 @@ case "$COMMAND" in
     ssh "$HOST" "cd $TARGET_DIR && ${ENV_PREFIX} docker compose ps"
     ;;
 
+  logs)
+    # -t so ctrl-c reaches the remote process; extra args are passed to
+    # compose (e.g. a service name like "backend" or flags like --since 1h)
+    ssh -t "$HOST" "cd $TARGET_DIR && ${ENV_PREFIX} docker compose logs -f --tail=200 ${COMMAND_ARGS[*]:-}"
+    ;;
+
   console)
     NAME=$(hostname2dockername "$SERVICE")
     CONSOLE_SERVICE=$(ssh "$HOST" "cd $TARGET_DIR && ${ENV_PREFIX} docker compose -f $TARGET_DIR/docker-compose.yml ps --format '{{.Service}}'" | head -1)
@@ -189,6 +195,7 @@ case "$COMMAND" in
     echo "  stop          stop service remotely"
     echo "  restart       restart service remotely"
     echo "  status        show remote service status"
+    echo "  logs          follow remote service logs (optional: compose service name)"
     echo "  console       open bash console in service container"
     echo "  infisical-get show infisical env vars for service"
     echo "  infisical-set set infisical env var for service"
