@@ -105,7 +105,12 @@ case "$COMMAND" in
 
   build)
     cd "$TEMPLATE_DIR"
-    docker build -t "$TEMPLATE" .
+    if [[ -n "${BUILD_PLATFORMS:-}" ]]; then
+      echo "[info] building for platform: ${BUILD_PLATFORMS}"
+      docker buildx build --platform "${BUILD_PLATFORMS}" --load -t "$TEMPLATE" .
+    else
+      docker build -t "$TEMPLATE" .
+    fi
     ;;
 
   push)
