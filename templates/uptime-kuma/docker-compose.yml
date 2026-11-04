@@ -2,7 +2,7 @@ name: ${NAME}
 
 services:
   ${NAME}:
-    image: louislam/uptime-kuma
+    image: louislam/uptime-kuma:2
     container_name: ${NAME}
     restart: unless-stopped
     volumes:
