@@ -9,6 +9,11 @@ infisical_validate_service_env() {
   local service="$1"
   local ignore_env_var="${2:-}"
 
+  # lazy resolution: no infisical references → no infisical access (bootstrap-safe)
+  if [[ -z "$(infisical_list_env_vars "$service")" ]]; then
+    return 0
+  fi
+
   local secrets_json
   secrets_json=$(infisical_list_secrets "$service")
 
@@ -39,6 +44,11 @@ infisical_validate_service_env() {
 infisical_env_prefix() {
   local service="$1"
   local prefix=""
+
+  # lazy resolution: no infisical references → no infisical access (bootstrap-safe)
+  if [[ -z "$(infisical_list_env_vars "$service")" ]]; then
+    return 0
+  fi
 
   local secrets_json
   secrets_json=$(infisical_list_secrets "$service")
