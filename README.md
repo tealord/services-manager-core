@@ -34,8 +34,8 @@ It provides:
 Create a new repository for a specific company or project and clone it:
 
 ```bash
-git clone git@github.com:company/company-services.git
-cd company-services
+git clone git@github.com:example-org/example-services.git
+cd example-services
 ```
 
 ### Add the Service Manager Core as a submodule
@@ -60,9 +60,13 @@ services:
   rp.node1.example.com:
     template: reverse-proxy
     host: node1.example.com
+    env:
+      ACME_EMAIL: admin@example.com
     networks:
       - rp-node1-example-com_net
 ```
+
+`ACME_EMAIL` is required: it is the contact address used for the Let's Encrypt (ACME) registration.
 
 #### 2. Deploy and start the reverse proxy
 
@@ -279,18 +283,18 @@ Example:
 ```yaml
 services:
   # DOCKER REGISTRY
-  docker.company.com:
+  docker.example.com:
     template: docker-registry
-    host: node1.company.com
+    host: node1.example.com
     networks:
-      - rp-node1-company-com_net
+      - rp-node1-example-com_net
 ```
 
 #### 2. Deploy and start the registry
 
 ```bash
-./services.sh -s docker.company.com deploy
-./services.sh -s docker.company.com start
+./services.sh -s docker.example.com deploy
+./services.sh -s docker.example.com start
 ```
 
 #### 3. Configure registry credentials (htpasswd)
@@ -305,7 +309,7 @@ htpasswd -Bn docker
 
 Copy the output into the `htpasswd` file on the target host:
 
-- Path: `/opt/docker/docker.company.com/auth/htpasswd`
+- Path: `/opt/docker/docker.example.com/auth/htpasswd`
 
 #### 4. Configure this repo to use the registry
 
@@ -313,7 +317,7 @@ Add the registry access details to your local `.env` (do not commit):
 
 ```bash
 # DOCKER REGISTRY
-DOCKER_URL=docker.company.com
+DOCKER_URL=docker.example.com
 DOCKER_USER=docker
 DOCKER_PASS=your-password
 ```
@@ -327,8 +331,8 @@ If you want an additional layer of safety and documentation, you can also store 
 Important: This **does not replace** the local `.env` values. The Service Manager still relies on `DOCKER_URL`, `DOCKER_USER`, and `DOCKER_PASS` from `.env` for registry login/push/pull.
 
 ```bash
-./services.sh -s docker.company.com infisical-set DOCKER_USER docker
-./services.sh -s docker.company.com infisical-set DOCKER_PASS your-password
+./services.sh -s docker.example.com infisical-set DOCKER_USER docker
+./services.sh -s docker.example.com infisical-set DOCKER_PASS your-password
 ```
 
 ---
@@ -336,7 +340,7 @@ Important: This **does not replace** the local `.env` values. The Service Manage
 ## Recommended structure for your services repository
 
 ```
-company-services/
+example-services/
 ├── services-manager-core/   # git submodule (this repo)
 ├── templates/               # your custom templates
 ├── services.yaml            # service deployment definition
@@ -401,10 +405,10 @@ Typical flow:
 4. deploy services on the target host
 
 ```
-scripts/deploy.sh -s flexidienstplan.de build
-scripts/deploy.sh -s flexidienstplan.de push
-scripts/deploy.sh -s flexidienstplan.de deploy
-scripts/deploy.sh -s flexidienstplan.de start
+./services.sh -s app.example.com build
+./services.sh -s app.example.com push
+./services.sh -s app.example.com deploy
+./services.sh -s app.example.com start
 ```
 
 ---

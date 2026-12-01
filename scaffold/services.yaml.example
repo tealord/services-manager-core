@@ -1,26 +1,28 @@
 services:
 
   # REVERSE PROXY
-  rp.node1.company.com:
+  rp.node1.example.com:
     template: reverse-proxy
-    host: node1.company.com
+    host: node1.example.com
+    env:
+      ACME_EMAIL: admin@example.com
     networks:
-      - rp-node1-company-com_net
-      - infisical-company-com_net
+      - rp-node1-example-com_net
+      - infisical-example-com_net
 
   # DOCKER REGISTRY
-  docker.company.com:
+  docker.example.com:
     template: docker-registry
-    host: node1.company.com
+    host: node1.example.com
     networks:
-      - rp-node1-company-com_net
+      - rp-node1-example-com_net
 
   # INFISICAL
-  infisical.company.com:
+  infisical.example.com:
     template: infisical
-    host: node1.company.com
+    host: node1.example.com
     env:
       ENCRYPTION_KEY: ${ENCRYPTION_KEY}
       AUTH_SECRET: ${AUTH_SECRET}
     networks:
-      - infisical-company-com_net
+      - infisical-example-com_net
