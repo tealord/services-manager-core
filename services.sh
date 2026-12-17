@@ -148,7 +148,8 @@ case "$COMMAND" in
       | yq -r '.networks // {} | to_entries[] | select(.value.external == true) | (.value.name // .key)' 2>/dev/null)
     if [[ -n "$external_networks" ]]; then
       while IFS= read -r network; do
-        ssh "$HOST" "(docker network inspect \"$network\" >/dev/null 2>&1 || docker network create \"$network\")"
+        # -n: keep ssh from consuming the loop's stdin, otherwise only the first network is handled
+        ssh -n "$HOST" "(docker network inspect \"$network\" >/dev/null 2>&1 || (docker network create \"$network\" >/dev/null && echo \"[info] created network $network\"))"
       done <<< "$external_networks"
     fi
     ;;
