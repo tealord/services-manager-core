@@ -383,6 +383,20 @@ Project- or company-specific templates can be added in:
 templates/
 ```
 
+### Claude skill: `new-service-template`
+
+The core ships a [Claude Code](https://claude.com/claude-code) skill that creates new service templates according to the conventions of this framework, adds the `services.yaml` entry and validates the result with `./services.sh -s <service> render`. It never deploys and never sets secrets.
+
+* Location: `services-manager-core/.claude/skills/new-service-template/`
+* `scaffold/install.sh` links it to `.claude/skills/new-service-template` in the project
+* Existing projects: do not re-run `install.sh` (it overwrites `services.yaml` and `.env`). If `.claude/skills/new-service-template` is missing in the project, run this from the project root instead:
+
+```bash
+bash ./services-manager-core/scaffold/link-skills.sh
+```
+
+`link-skills.sh` links every skill of the core, can be run at any time, and never overwrites skills or links that already exist. Run it again after updating the core to pick up new skills.
+
 ---
 
 ## Building and publishing images
@@ -409,6 +423,13 @@ Typical flow:
 ./services.sh -s app.example.com push
 ./services.sh -s app.example.com deploy
 ./services.sh -s app.example.com start
+```
+
+To inspect what `deploy` would write to the host, print the rendered `docker-compose.yml` locally. `render` contacts neither the target host nor Infisical:
+
+```
+./services.sh -s app.example.com render
+./services.sh -s app.example.com render | docker compose -f - config
 ```
 
 ---

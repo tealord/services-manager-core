@@ -16,4 +16,7 @@ cp "$SCRIPT_DIR/services.sh" "$TARGET_DIR/services.sh"
 chmod +x "$TARGET_DIR/services.sh"
 mkdir "$TARGET_DIR/templates"
 
+# link the Claude skills shipped with the core into the project
+bash "$SCRIPT_DIR/link-skills.sh"
+
 echo "Service Manager scaffold installed in $TARGET_DIR"

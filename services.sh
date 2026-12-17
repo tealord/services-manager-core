@@ -68,7 +68,7 @@ if [[ -z "$COMMAND" ]]; then
 fi
 
 # commands that require a service
-NEEDS_SERVICE=("build" "push" "deploy" "start" "stop" "restart" "status" "logs" "console" "infisical-get" "infisical-set")
+NEEDS_SERVICE=("build" "push" "render" "deploy" "start" "stop" "restart" "status" "logs" "console" "infisical-get" "infisical-set")
 
 # validate service
 if [[ " ${NEEDS_SERVICE[*]} " =~ " $COMMAND " && -z "$SERVICE" ]]; then
@@ -90,7 +90,7 @@ if [[ -n "$SERVICE" ]]; then
   # infisical commands manage the secrets themselves — validating here would
   # block setting a key that does not exist yet (chicken-and-egg)
   ENV_PREFIX=""
-  if [[ "$COMMAND" != infisical-* ]]; then
+  if [[ "$COMMAND" != infisical-* && "$COMMAND" != "render" ]]; then
     infisical_validate_service_env "$SERVICE"
     ENV_PREFIX=$(service_env_prefix "$SERVICE")
   fi
@@ -118,6 +118,11 @@ case "$COMMAND" in
     docker tag "$TEMPLATE" "$DOCKER_URL/$TEMPLATE"
     docker push "$DOCKER_URL/$TEMPLATE"
     logout
+    ;;
+
+  render)
+    NAME=$(hostname2dockername "$SERVICE")
+    render_compose
     ;;
 
   deploy)
@@ -195,6 +200,7 @@ case "$COMMAND" in
     echo "  list          list available templates"
     echo "  build         build docker image for service"
     echo "  push          push docker image to registry"
+    echo "  render        print the rendered docker-compose.yml (local only)"
     echo "  deploy        deploy service to remote host"
     echo "  start         start service remotely"
     echo "  stop          stop service remotely"
