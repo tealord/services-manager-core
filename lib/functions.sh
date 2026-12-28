@@ -216,3 +216,40 @@ modify_compose() {
 
   echo "$compose_content"
 }
+
+# deploy_service: write the rendered compose file to the host, pull the image and
+# create missing external networks. Does not touch running containers.
+deploy_service() {
+  NAME=$(hostname2dockername "$SERVICE")
+  ssh "$HOST" "mkdir -p $TARGET_DIR"
+
+  # render and deploy docker-compose.yml
+  DOCKER_COMPOSE="$(render_compose)"
+  base64=$(printf '%s\n' "$DOCKER_COMPOSE" | base64)
+  ssh "$HOST" "echo $base64 | base64 -d > '$TARGET_DIR/docker-compose.yml'"
+
+  # If the template contains a Dockerfile, the image is built locally and pushed to our registry.
+  # Therefore the target host must pull (and tag) the image before running docker compose.
+  if [[ -f "$TEMPLATE_DIR/Dockerfile" ]]; then
+    login "$HOST"
+    ssh "$HOST" "docker pull $DOCKER_URL/$IMAGE:$VERSION"
+    ssh "$HOST" "docker tag $DOCKER_URL/$IMAGE:$VERSION $IMAGE:$VERSION"
+    logout "$HOST"
+  fi
+
+  # ensure external networks exist
+  external_networks=$(printf '%s\n' "$DOCKER_COMPOSE" \
+    | yq -r '.networks // {} | to_entries[] | select(.value.external == true) | (.value.name // .key)' 2>/dev/null)
+  if [[ -n "$external_networks" ]]; then
+    while IFS= read -r network; do
+      # -n: keep ssh from consuming the loop's stdin, otherwise only the first network is handled
+      ssh -n "$HOST" "(docker network inspect \"$network\" >/dev/null 2>&1 || (docker network create \"$network\" >/dev/null && echo \"[info] created network $network\"))"
+    done <<< "$external_networks"
+  fi
+}
+
+# start_service: start the service, recreating only containers whose image or
+# configuration changed.
+start_service() {
+  ssh "$HOST" "cd $TARGET_DIR && ${ENV_PREFIX} docker compose up -d"
+}

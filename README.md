@@ -421,9 +421,14 @@ Typical flow:
 ```
 ./services.sh -s app.example.com build
 ./services.sh -s app.example.com push
-./services.sh -s app.example.com deploy
-./services.sh -s app.example.com start
+./services.sh -s app.example.com release
 ```
+
+`release` runs `deploy` and then `start`, and stops if the deploy fails. The two steps are also available on their own:
+
+* `deploy` writes the compose file to the host, pulls the image and creates missing networks. Running containers are not touched
+* `start` runs `docker compose up -d`, which recreates only containers whose image or configuration (including secrets) changed
+* `restart` stops all containers of the service first, including databases. It is only needed when nothing changed but the service should start again
 
 To inspect what `deploy` would write to the host, print the rendered `docker-compose.yml` locally. `render` contacts neither the target host nor Infisical:
 

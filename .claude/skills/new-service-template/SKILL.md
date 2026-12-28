@@ -7,7 +7,7 @@ description: Create a new service template for the services-manager (services-ma
 
 Creates `templates/<name>/docker-compose.yml` plus the `services.yaml` entry, validates both, and hands the remaining commands to the user.
 
-**Limits:** never run `deploy`, `start`, `restart`, `infisical-set` or anything else that reaches a remote host. Never read, print or change `.env`. Do not change existing templates unless the user agrees.
+**Limits:** never run `deploy`, `start`, `release`, `restart`, `infisical-set` or anything else that reaches a remote host. Never read, print or change `.env`. Do not change existing templates unless the user agrees.
 
 All paths are relative to the project root (the directory that contains `services-manager-core/` and `services.yaml`).
 
@@ -33,8 +33,8 @@ All paths are relative to the project root (the directory that contains `service
    Runtime variables are not set locally, so warnings about unset variables are expected.
 6. **Hand over to the user**, who runs these steps themselves:
    - one `./services.sh -s <service> infisical-set <KEY> <value>` per secret, never with a real value. For secrets the user generates, put the generating command in place of the value, e.g. `infisical-set AUTH_SECRET "$(openssl rand -hex 32)"`; for secrets from a third party use a placeholder and say where the value comes from
-   - if a new network was added to the reverse proxy: `./services.sh -s <rp-service> deploy` and `restart`
-   - own build: `build`, `push`; then always `deploy`, `start`
+   - if a new network was added to the reverse proxy: `./services.sh -s <rp-service> release`
+   - own build: `build`, `push`; then always `release` (`deploy` and `start` in one step)
 
 ## Template conventions
 
